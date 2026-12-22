@@ -1,14 +1,17 @@
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs/promises');
+const path = require('node:path');
 const ApiError = require('../utils/ApiError');
 
-// Anchored to this file so writes and reads agree regardless of process.cwd().
-// logController.js uses the same pattern — the two must match.
-const LOG_DIR = path.join(__dirname, '..', 'logs');
-const LOG_FILE = path.join(LOG_DIR, 'error.log');
+const logError = async (error, req) => {
+  const logDirectory = path.join(__dirname, '..', 'logs');
+  await fs.mkdir(logDirectory, { recursive: true });
+  await fs.appendFile(
+    path.join(logDirectory, 'error.log'),
+    `${new Date().toISOString()} ${req.method} ${req.originalUrl}\n${error.stack || error}\n\n`
+  );
+};
 
-// Return not-found JSON for routes outside the API.
-exports.notFound = (req, res) => {
+const notFound = (req, res) => {
   res.status(404).json({
     success: false,
     message: 'Route not found',
@@ -16,60 +19,50 @@ exports.notFound = (req, res) => {
   });
 };
 
-// Map application and Mongoose errors to JSON responses.
-exports.errorHandler = (err, req, res, next) => {
-  let statusCode = 500;
-  let message = 'Server error';
+const errorHandler = (error, req, res, next) => {
+  if (res.headersSent) return next(error);
 
-  if (err instanceof ApiError) {
-    statusCode = err.statusCode;
-    message = err.message;
-  } else if (err.name === 'ValidationError') {
+  const isSqliteError =
+    error.code === 'ERR_SQLITE_ERROR' ||
+    (typeof error.code === 'string' && error.code.startsWith('SQLITE_CONSTRAINT'));
+  const isDuplicateRecord =
+    isSqliteError && /(?:UNIQUE|PRIMARY KEY) constraint failed/.test(error.message);
+  const isInvalidConstraint =
+    isSqliteError &&
+    /(?:CHECK|FOREIGN KEY|NOT NULL) constraint failed/.test(error.message);
+  let statusCode = 500;
+  if (error instanceof ApiError) {
+    statusCode = error.statusCode;
+  } else if (isDuplicateRecord) {
+    statusCode = 409;
+  } else if (isInvalidConstraint || error.type === 'entity.parse.failed') {
     statusCode = 400;
-    message = Object.values(err.errors)
-      .map((item) => item.message)
-      .join(', ');
-  } else if (err.name === 'CastError') {
-    statusCode = 400;
-    message = `Invalid ${err.path}`;
-  } else if (err.code === 11000) {
-    statusCode = 400;
-    const field = Object.keys(err.keyValue || {})[0] || 'field';
-    message = `Duplicate value for ${field}`;
-  } else if (err.name === 'JsonWebTokenError') {
-    statusCode = 401;
-    message = 'Invalid token';
-  } else if (err.name === 'TokenExpiredError') {
-    statusCode = 401;
-    message = 'Token expired';
+  } else if (error.type === 'entity.too.large') {
+    statusCode = 413;
   }
 
-  const payload = {
+  if (statusCode >= 500) {
+    logError(error, req).catch((loggingError) => {
+      console.error(`Failed to write error log: ${loggingError.message}`);
+    });
+  }
+
+  let message = error.message;
+  if (error.type === 'entity.parse.failed') {
+    message = 'Invalid JSON request body';
+  } else if (isDuplicateRecord) {
+    message = 'A record with these details already exists';
+  } else if (isInvalidConstraint) {
+    message = 'Request violates a data constraint';
+  } else if (statusCode === 500) {
+    message = 'Server error';
+  }
+
+  return res.status(statusCode).json({
     success: false,
     message,
     data: {},
-  };
-
-  if (process.env.NODE_ENV !== 'production') {
-    payload.stack = err.stack;
-  }
-
-  // Fire-and-forget log write. req.path excludes the query string so ids
-  // in query params are not written to the log file.
-  const logError = async () => {
-    try {
-      await fs.promises.mkdir(LOG_DIR, { recursive: true });
-      await fs.promises.appendFile(
-        LOG_FILE,
-        `${new Date().toISOString()} ${req.method} ${req.path} ${statusCode} ${
-          err.stack || err.message
-        }\n`
-      );
-    } catch {
-      // Logging failure must never affect the API response.
-    }
-  };
-  logError();
-
-  res.status(statusCode).json(payload);
+  });
 };
+
+module.exports = { errorHandler, notFound };

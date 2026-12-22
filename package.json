@@ -1,11 +1,16 @@
 {
-  "name": "rentease",
+  "name": "campus-placement-portal",
   "version": "1.0.0",
-  "description": "",
+  "description": "Section 307 LG-1 Campus Placement Portal API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "seed:officer": "node utils/seedPlacementOfficer.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.19.0"
   },
   "keywords": [],
   "author": "",
@@ -13,6 +18,7 @@
   "type": "commonjs",
   "dependencies": {
     "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^12.4.1",
     "dotenv": "^16.6.1",
     "express": "^4.22.3",
     "jsonwebtoken": "^9.0.3",

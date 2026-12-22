@@ -1,157 +1,150 @@
-# RentEase
+# Campus Placement Portal
 
-RentEase is a PG/hostel management REST API for owners and tenants. Owners manage tenants, rooms, rent records, and complaints. Tenants can view their own records and raise complaints.
+Backend project for Section 307, Learning Group 1. The portal manages company
+recruitment drives, student applications, eligibility, and interview rounds.
 
-## Tech stack
+## Team and ownership
 
-- Node.js 18+
-- Express 4
-- Mongoose 8
-- JSON Web Tokens
-- bcryptjs
-- dotenv
-- nodemon for development
+The assignment requires each member to own at least one resource end to end and
+commit their work using their own Git account. Confirm the resource owners with
+the team before final submission.
 
-## Folder structure
+| Member | Ownership |
+|---|---|
+| Nishant Thakur | Student Profiles end to end; authentication, authorization, and Phase 2 Mongoose schemas/models |
+| Tilak Raj | To be assigned |
+| Sree Charani | To be assigned |
+| Manoj Kumar | To be assigned |
+| Niharika | To be assigned |
+| Adithya Prasoon | To be assigned |
 
-```text
-rentease/
-  config/ models/ controllers/ routes/ middleware/ utils/
-  postman/ uploads/ logs/
-  server.js package.json .env.example README.md
-```
+Core resources to distribute: companies, job drives, eligibility rules, student
+profiles, applications, and interview rounds. The final README must name an owner
+for every endpoint.
+
+## Stack and runtime
+
+- Node.js 20.19 or newer
+- Express
+- SQLite for Phase 1
+- MongoDB and Mongoose for Phase 2
+- bcryptjs and JSON Web Tokens
 
 ## Setup
 
-1. Install Node.js 18 or newer.
-2. Run `npm install`.
-3. Copy `.env.example` to `.env` and replace all placeholders.
-4. Start MongoDB access, ensuring the database user and network allow the server.
-5. Run `npm run dev`.
+1. Install Node.js 20.19 or newer and run `npm install`.
+2. If `.env` does not exist, copy `.env.example` to `.env`
+   (`Copy-Item .env.example .env` in PowerShell). If it already exists, merge in
+   the missing variables; do not overwrite existing credentials.
+3. Set `JWT_SECRET` to a random value of at least 32 characters.
+4. Set `PLACEMENT_OFFICER_NAME`, `PLACEMENT_OFFICER_EMAIL`, and a private
+   `PLACEMENT_OFFICER_PASSWORD` of at least 12 characters.
+5. Create the initial placement-officer account with `npm run seed:officer`.
+6. Start the server with `npm run dev`. The SQLite database is created at
+   `data/campus-placement.sqlite` by default.
 
-## Environment variables
+The database path can be changed with `SQLITE_DB_PATH`. Do not commit `.env`,
+database files, passwords, or JWT secrets.
+`MONGO_URI` is used when the API is switched to MongoDB in Phase 2.
 
-| Variable | Purpose |
-|---|---|
-| PORT | HTTP port |
-| MONGO_URI | MongoDB connection URI |
-| MONGO_DNS_SERVERS | Optional comma-separated DNS server IPs when Node cannot resolve Atlas SRV records |
-| JWT_SECRET | JWT signing secret, at least 32 characters |
-| JWT_EXPIRES_IN | JWT lifetime, for example `7d` |
-| OWNER_NAME | Seeded owner name |
-| OWNER_EMAIL | Seeded owner email |
-| OWNER_PASSWORD | Seeded owner password |
-| NODE_ENV | `development` or `production` |
+## Phase 1: SQLite (`v1-sqlite`)
 
-## Run and seed
+Phase 1 covers Modules 1–7. The schema in `database/schema.sql` defines users,
+companies, job drives, eligibility rules, student profiles, applications, and
+interview rounds, with primary/foreign keys, unique constraints, checks, and
+indexes. SQLite access must use prepared statements with bound parameters.
 
-```bash
-npm run dev
-node utils/seedOwner.js
-```
+The shared Express foundation, SQLite schema, and authentication endpoints are
+implemented. Resource endpoints will be integrated with the members who own
+those resources.
+Each core resource needs full CRUD, write validation, documented status codes, and
+consistent `{ success, message, data }` JSON responses. At least two endpoints
+must use SQL `JOIN`s.
 
-The seed script is idempotent and ensures the configured owner account exists.
+### Authentication endpoints currently implemented
 
-## Start here: how a request works
+All paths start with `/api`.
 
-The project is an API-only application. It does not include a browser frontend; call its endpoints with Postman or another HTTP client. By default, the API is available at `http://localhost:5000/api`.
-
-```text
-Postman / HTTP client
-  -> server.js (parse request, log request, mount /api)
-  -> routes/ (match method and URL)
-  -> middleware/ (check token, role, ownership, and input)
-  -> controllers/ (perform the operation)
-  -> models/ (read or write MongoDB documents)
-  -> JSON response (or the shared error handler)
-```
-
-Start reading code in this order:
-
-1. `server.js` starts the app and connects to MongoDB.
-2. `routes/index.js` mounts each route group under `/api`.
-3. A file in `routes/` shows the URL, HTTP method, and middleware order.
-4. The route's controller reads/writes data through `models/`.
-5. `middleware/authMiddleware.js`, `roleMiddleware.js`, and `ownershipMiddleware.js` explain access checks.
-
-## Login, registration, and permissions
-
-1. `POST /api/auth/register` validates the basic fields and creates a **tenant** account. Passwords are hashed by `models/User.js`. Registration does not let the caller choose a role.
-2. `POST /api/auth/login` checks the email and password, then returns a JWT.
-3. Send that JWT on protected requests as `Authorization: Bearer <token>`.
-4. `protect` verifies the token, loads the current user from MongoDB, and sets `req.user`.
-5. `authorize('owner')` or `authorize('tenant')` checks the loaded user's role. Ownership middleware/data filters limit tenants to their own records.
-
-The owner account is **not** registered through the public registration endpoint. After configuring `.env`, create or verify it with `node utils/seedOwner.js`; this script uses `OWNER_NAME`, `OWNER_EMAIL`, and `OWNER_PASSWORD`. The server does not seed an owner automatically.
-
-Important tenant setup: a tenant first registers a login account, then the owner creates a tenant record using the **same email**. The matching email links the two records. Until they are linked, the tenant can log in and call `/api/auth/me`, but tenant-specific rent and complaint operations cannot find their tenant record.
-
-There is no logout API: JWTs are stateless, so logging out means clearing the token in the client. The API also has no password-reset or public owner-registration route.
-
-## API route catalog
-
-All API routes start with `/api`. Every non-public route needs the bearer header above; the access column shows which role is allowed.
-
-| Method and path | Who can call it | What it does / useful input |
+| Method and path | Access | Behavior |
 |---|---|---|
-| `GET /api/health` | Public | Confirms the API is responding. |
-| `POST /api/auth/register` | Public | Creates a tenant login. JSON: `name`, `email`, `password`; `phone` is optional. |
-| `POST /api/auth/login` | Public | Logs in with `email` and `password`; returns a JWT. |
-| `GET /api/auth/me` | Token required | Returns the authenticated user. |
-| `POST /api/tenants` | Owner | Creates a tenant record; optionally assign a `room`. Required: `name`, `email`, `phone`, `rentAmount`. |
-| `GET /api/tenants` | Owner | Lists tenants. Optional query: `search`, `status`, `room`, `sort`, `page`, `limit`. |
-| `GET /api/tenants/:id` | Owner or that tenant | Gets one tenant record. |
-| `PUT /api/tenants/:id` | Owner | Updates tenant fields such as `phone`, `room`, `rentAmount`, or `status`. |
-| `DELETE /api/tenants/:id` | Owner | Soft-deletes the tenant (does not physically remove the record). |
-| `POST /api/tenants/:id/id-proof` | Owner | Saves proof from JSON `fileName` and base64 `base64Data`; optional `mimeType`. Stored under local `uploads/`. |
-| `POST /api/rooms` | Owner | Creates a room. Required: `roomNumber`, `capacity`, `monthlyRent`; optional `floor`. |
-| `GET /api/rooms` | Owner | Lists rooms. |
-| `GET /api/rooms/:id` | Owner | Gets one room. |
-| `PUT /api/rooms/:id` | Owner | Updates a room. |
-| `DELETE /api/rooms/:id` | Owner | Deletes a room. |
-| `POST /api/rent` | Owner | Creates a rent record. JSON: `tenant` (tenant record ID), `month` (`YYYY-MM`), positive `amount`, and valid `dueDate`. |
-| `GET /api/rent` | Owner or tenant | Lists rent records. Tenants only see their own; optional query: `tenant` (owner), `status`, `month`, `sort`, `page`, `limit`. |
-| `GET /api/rent/summary` | Owner | Returns collected total, non-paid total, and overdue count. |
-| `PATCH /api/rent/:id/pay` | Owner | Marks a rent record paid and records the date and owner. |
-| `POST /api/complaints` | Tenant | Creates a complaint for the signed-in tenant. JSON: `title`, `description`; optional `category` (`plumbing`, `electrical`, `wifi`, `cleaning`, `other`) and `priority` (`low`, `medium`, `high`). Limit: three open complaints per tenant. |
-| `GET /api/complaints` | Owner or tenant | Lists complaints. Tenants only see their own; optional query: `status`, `priority`, `search`, `sort`, `page`, `limit`. |
-| `GET /api/complaints/:id` | Owner or owning tenant | Gets one complaint. |
-| `PATCH /api/complaints/:id/status` | Owner | Changes status to `open`, `in-progress`, or `resolved`. A resolved complaint requires `resolutionNote`. |
-| `GET /api/export/tenants.csv` | Owner | Downloads non-deleted tenant records as CSV. |
-| `GET /api/logs/error` | Owner | Downloads `logs/error.log`; returns 404 if no log file exists yet. |
+| `GET /health` | Public | Liveness check |
+| `POST /auth/register` | Public | Creates a student account; role is assigned by the server |
+| `POST /auth/login` | Public | Checks bcrypt password and issues an expiring JWT |
+| `GET /auth/me` | Bearer token | Returns the current account |
+| `POST /auth/recruiters` | Placement officer | Creates a recruiter account |
+| `POST /students` | Student | Creates the signed-in student's profile |
+| `GET /students` | Placement officer | Lists active profiles with branch/CGPA/year filters and pagination (SQL JOIN) |
+| `GET /students/:id` | Placement officer or owning student | Retrieves one profile |
+| `PUT /students/:id` | Placement officer or owning student | Updates profile fields |
+| `POST /students/:id/resume` | Placement officer or owning student | Stores a PDF résumé up to 5 MB |
+| `DELETE /students/:id` | Placement officer or owning student | Deactivates the profile and account without deleting application history |
 
-Unknown routes return JSON 404. Common outcomes to test: `400` invalid input, `401` missing/invalid/expired token, `403` wrong role or another user's record, and `404` missing record.
+Student registration accepts `name`, `email`, and `password`; it does not accept
+a role. After logging in, a student creates their profile with `branch`, `cgpa`,
+`graduationYear`, and optional `backlogs`. Create the first placement officer
+using the seed command; a placement officer can create recruiter accounts through
+the protected endpoint.
 
-## Recommended first API test
+The JWT middleware reloads the active user from SQLite on each protected request,
+so role changes and deactivated accounts take effect immediately. Roles are
+`placement_officer`, `recruiter`, and `student`.
 
-Use the Postman collection at `postman/RentEase.postman_collection.json` or another HTTP client. The collection includes request examples; replace placeholder IDs before sending.
+## Phase 2: MongoDB (`v2-mongodb`)
 
-1. Start the server with `npm run dev`, then call `GET /api/health`.
-2. In another terminal, run `node utils/seedOwner.js` once. Log in with the owner credentials from your local `.env` using `POST /api/auth/login`. Save the returned `data.token`.
-3. As owner, create a room with `POST /api/rooms`, then save its returned `_id`.
-4. Register a tenant using `POST /api/auth/register`. Save the returned token, but note the returned user `_id` is **not** the tenant record ID.
-5. As owner, call `POST /api/tenants` with that registered user's email and the room `_id`. Save the returned tenant record `_id`; matching emails link the account and tenant.
-6. As the tenant, call `GET /api/auth/me`, `GET /api/tenants/<tenant-record-id>`, and `GET /api/rent`. Then create a complaint with `POST /api/complaints`.
-7. As owner, call `GET /api/complaints`, change that complaint's status with `PATCH /api/complaints/<complaint-id>/status`, create a rent record with `POST /api/rent`, and mark it paid.
-8. Try a negative permission check: with the tenant token, call an owner-only route such as `GET /api/rooms`. It should be rejected with `403`.
+Phase 2 moves the main resources to MongoDB using Mongoose schemas and validation.
+It must preserve the Phase 1 API behavior, use references where appropriate, and
+demonstrate `populate` on a relationship. The protected `GET /drives` query must
+support company/role search, minimum CGPA, branch, package range, sorting by
+package or deadline, and pagination.
 
-Use JSON request bodies and `Content-Type: application/json`. Do not share your `.env` or real credentials; `.env.example` lists the variable names and expected setup.
+## LG-1 domain requirements
 
-## Main data relationships
+- **Roles:** placement officer, recruiter, student.
+- **Resources:** companies, job drives, eligibility rules, student profiles,
+  applications, interview rounds.
+- **Resume handling:** accept résumé PDF uploads, enforce a size limit, and save
+  files up to 5 MB to disk using the `fs/promises` API.
+- **Shortlist export:** stream a drive's shortlisted students as CSV through a
+  `Readable`, `Transform`, and `Writable` joined with `pipeline`; handle stream
+  failures and do not load the complete export into memory.
+- **Drive search:** `GET /drives` supports company or role search, minimum CGPA,
+  branch, package range, sorting by package or deadline, and pagination.
 
-- **User** is a login identity with an `owner` or `tenant` role.
-- **Tenant** is the property/occupancy record. Its optional `user` reference connects it to a tenant login. It can reference a **Room**.
-- **RentPayment** references a Tenant; one tenant/month combination is unique.
-- **Complaint** references a Tenant.
+## Evaluation and milestones
 
-The application currently stores its data in MongoDB. ID-proof file bytes are written to the local `uploads/` folder, while the Tenant document stores file metadata/path.
+The rubric awards 80 group marks and 20 individual marks:
 
-## The three rules
+| Group criterion | Marks |
+|---|---:|
+| Express structure and SQLite | 12 |
+| REST design and write validation | 12 |
+| Authentication | 10 |
+| RBAC, middleware, errors, file handling | 14 |
+| Streams and transformation | 8 |
+| MongoDB schemas and models | 8 |
+| MongoDB query API | 10 |
+| Tests and documentation | 6 |
 
-- **Access:** Owners can manage the records. Tenants can read their own tenant, rent, and complaint records, and create complaints.
-- **Data:** Register, tenant, rent, complaint, status, and ID-proof requests are validated with hand-written middleware.
-- **Limit:** A room cannot exceed active tenant capacity, and a tenant cannot hold more than three open complaints.
+Individual marks are for a 5–7 minute viva (12) and evidence of owned resources
+and commits in both phases (8). Each member must be able to explain their own
+resource and modify a validation rule or query during the viva.
 
-## Postman
+| Week | Milestone |
+|---|---|
+| 1 | Repository, resource owners, and SQLite schema |
+| 3 | SQLite CRUD, two JOIN endpoints, validation, status codes |
+| 5 | Auth, role checks, error logging, file and stream tasks; tag `v1-sqlite` |
+| 7 | MongoDB port and protected query API |
+| 8 | Postman success/failure coverage, README, demo, viva; tag `v2-mongodb` |
 
-Import `postman/RentEase.postman_collection.json`. Set `baseUrl`, `ownerToken`, and `tenantToken` variables. The collection includes happy-path and negative authorization/validation/unknown-route checks.
+Both tags are evaluated. Do not create a tag until the corresponding phase is
+complete and committed by the team. No work has been committed or tagged by this
+assistant.
+
+## Final submission checklist
+
+- Both `v1-sqlite` and `v2-mongodb` tags in the repository.
+- `.env.example`, setup steps, endpoint table, and named endpoint owners.
+- Postman collection with success and failure cases for every endpoint.
+- Sample input files for the file/stream tasks.
+- A short resource-ownership note and each member's own Git commit history.

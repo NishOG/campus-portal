@@ -1,23 +1,49 @@
-const mongoose = require('mongoose');
-const dns = require('node:dns');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const Database = require('better-sqlite3');
 
-if (process.env.MONGO_DNS_SERVERS) {
-  dns.setServers(
-    process.env.MONGO_DNS_SERVERS.split(',')
-      .map((server) => server.trim())
-      .filter(Boolean)
-  );
-}
+const schemaPath = path.join(__dirname, '..', 'database', 'schema.sql');
+const defaultDatabasePath = path.join(
+  __dirname,
+  '..',
+  'data',
+  'campus-placement.sqlite'
+);
 
-const connectDB = async () => {
-  try {
-    const connection = await mongoose.connect(process.env.MONGO_URI);
-    console.log(`MongoDB connected: ${connection.connection.host}`);
-    return connection;
-  } catch (err) {
-    console.error(`MongoDB connection failed: ${err.message}`);
-    process.exit(1);
+let database;
+
+const initializeDatabase = async () => {
+  if (database) return database;
+
+  const databasePath = process.env.SQLITE_DB_PATH || defaultDatabasePath;
+  const schema = await fs.readFile(schemaPath, 'utf8');
+  if (databasePath !== ':memory:') {
+    await fs.mkdir(path.dirname(path.resolve(databasePath)), { recursive: true });
   }
+
+  const connection = new Database(databasePath);
+  try {
+    connection.exec('PRAGMA foreign_keys = ON');
+    connection.exec(schema);
+  } catch (error) {
+    connection.close();
+    throw error;
+  }
+  database = connection;
+  return database;
 };
 
-module.exports = connectDB;
+const getDatabase = () => {
+  if (!database) {
+    throw new Error('Database has not been initialized');
+  }
+  return database;
+};
+
+const closeDatabase = () => {
+  if (!database) return;
+  database.close();
+  database = undefined;
+};
+
+module.exports = { closeDatabase, getDatabase, initializeDatabase };

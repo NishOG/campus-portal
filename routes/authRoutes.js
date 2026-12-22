@@ -1,13 +1,28 @@
 const express = require('express');
-const { register } = require('../controllers/registerController');
-const { login, me } = require('../controllers/loginController');
-const { protect } = require('../middleware/authMiddleware');
-const { validateRegister, validateLogin } = require('../middleware/validateMiddleware');
+const {
+  createRecruiter,
+  getCurrentUser,
+  login,
+  registerStudent,
+} = require('../controllers/authController');
+const { authorize, protect } = require('../middleware/authMiddleware');
+const {
+  validateLogin,
+  validateRecruiter,
+  validateStudentRegistration,
+} = require('../middleware/authValidation');
 
 const router = express.Router();
 
-router.post('/register', validateRegister, register);
+router.post('/register', validateStudentRegistration, registerStudent);
 router.post('/login', validateLogin, login);
-router.get('/me', protect, me);
+router.get('/me', protect, getCurrentUser);
+router.post(
+  '/recruiters',
+  protect,
+  authorize('placement_officer'),
+  validateRecruiter,
+  createRecruiter
+);
 
 module.exports = router;

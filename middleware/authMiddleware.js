@@ -1,36 +1,56 @@
 const jwt = require('jsonwebtoken');
-const User = require('../models/User');
+const { getDatabase } = require('../config/db');
 const ApiError = require('../utils/ApiError');
-const asyncHandler = require('../utils/asyncHandler');
 
-// Authenticate bearer tokens and attach the user.
-// req.user is loaded from MongoDB on every request — the token payload is
-// only used to identify the user id. Role, name, phone, and any other
-// attribute always come from the current DB state, so a role change takes
-// effect immediately and a deleted user's tokens stop working on next use.
-exports.protect = asyncHandler(async (req, res, next) => {
-  const authorization = req.headers.authorization;
-  // Scheme name is case-insensitive per RFC 7235 — accept Bearer, bearer, BEARER.
-  if (!authorization || !/^Bearer\s+/i.test(authorization)) {
-    throw new ApiError(401, 'Not authorized');
+const protect = (req, res, next) => {
+  const authorization = req.headers.authorization || '';
+  const [scheme, token] = authorization.split(' ');
+
+  if (scheme !== 'Bearer' || !token) {
+    return next(new ApiError(401, 'Authentication required'));
   }
 
-  const token = authorization.split(' ')[1];
   let decoded;
-  // jwt.verify throws synchronously for invalid/expired tokens — this is the
-  // only legitimate try/catch in the project, because asyncHandler catches
-  // promise rejections, not sync throws.
   try {
     decoded = jwt.verify(token, process.env.JWT_SECRET);
   } catch (error) {
-    throw new ApiError(401, 'Not authorized');
+    if (error instanceof jwt.TokenExpiredError) {
+      return next(new ApiError(401, 'Token has expired'));
+    }
+    return next(new ApiError(401, 'Invalid authentication token'));
   }
 
-  const user = await User.findById(decoded.id).select('-password');
+  const userId = Number(decoded.sub);
+  if (!Number.isSafeInteger(userId)) {
+    return next(new ApiError(401, 'Invalid authentication token'));
+  }
+
+  const user = getDatabase()
+    .prepare(
+      `SELECT id, name, email, role
+       FROM users
+       WHERE id = ? AND is_active = 1`
+    )
+    .get(userId);
+
   if (!user) {
-    throw new ApiError(401, 'Not authorized');
+    return next(new ApiError(401, 'Account is unavailable'));
   }
 
   req.user = user;
   return next();
-});
+};
+
+const authorize =
+  (...allowedRoles) =>
+  (req, res, next) => {
+    if (!req.user) {
+      return next(new ApiError(401, 'Authentication required'));
+    }
+    if (!allowedRoles.includes(req.user.role)) {
+      return next(new ApiError(403, 'You do not have permission to access this resource'));
+    }
+    return next();
+  };
+
+module.exports = { authorize, protect };

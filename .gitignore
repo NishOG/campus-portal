@@ -2,4 +2,6 @@ node_modules/
 .env
 uploads/
 logs/
+data/
+*.sqlite
 .DS_Store

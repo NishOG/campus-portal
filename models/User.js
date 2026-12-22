@@ -1,49 +1,38 @@
-const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true, trim: true },
+    name: { type: String, required: true, trim: true, minlength: 2 },
     email: {
       type: String,
       required: true,
       unique: true,
       lowercase: true,
       trim: true,
-      match: [EMAIL_REGEX, 'Invalid email format'],
+      match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
     },
-    password: { type: String, required: true, minlength: 6, select: false },
+    password: { type: String, required: true, minlength: 8, select: false },
     role: {
       type: String,
-      enum: ['owner', 'tenant'],
-      default: 'tenant',
+      enum: ['placement_officer', 'recruiter', 'student'],
+      required: true,
+      default: 'student',
     },
-    phone: { type: String, trim: true },
+    isActive: { type: Boolean, default: true },
   },
   { timestamps: true }
 );
 
-// Hash on first save and on any save where the password is modified.
-// The isModified guard prevents re-hashing the hash when the document is
-// saved for another reason (e.g., updating phone).
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
-  this.password = await bcrypt.hash(this.password, 10);
+  this.password = await bcrypt.hash(this.password, 12);
 });
 
-// Compare plain-text password to stored hash.
-// Returns false instead of throwing if the document was loaded without
-// .select('+password') — the caller must opt in to receive the hash.
-userSchema.methods.matchPassword = async function (entered) {
-  if (!entered || !this.password) return false;
-  return bcrypt.compare(entered, this.password);
+userSchema.methods.matchPassword = function (enteredPassword) {
+  return bcrypt.compare(enteredPassword, this.password);
 };
 
-// Last-line defense: strip password and __v from any JSON serialization.
-// Even if a controller forgets to whitelist fields, the hash never leaves
-// the API.
 userSchema.set('toJSON', {
   transform: (doc, ret) => {
     delete ret.password;
@@ -52,4 +41,4 @@ userSchema.set('toJSON', {
   },
 });
 
-module.exports = mongoose.model('User', userSchema);
+module.exports = mongoose.models.User || mongoose.model('User', userSchema);

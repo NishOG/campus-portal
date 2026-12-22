@@ -1,49 +1,46 @@
 require('dotenv').config();
 
-// Fail fast if required environment variables are missing. Runs before any
-// module that reads process.env, so the error is clear and immediate.
-const REQUIRED_ENV = ['MONGO_URI', 'JWT_SECRET'];
-const missing = REQUIRED_ENV.filter((key) => !process.env[key]);
-if (missing.length) {
-  console.error(`Missing required environment variables: ${missing.join(', ')}`);
-  console.error('Check your .env file — see .env.example for required keys.');
+const app = require('./app');
+const { closeDatabase, initializeDatabase } = require('./config/db');
+
+const requiredEnvironment = ['JWT_SECRET'];
+const missingEnvironment = requiredEnvironment.filter(
+  (key) => !process.env[key]
+);
+
+if (missingEnvironment.length > 0) {
+  console.error(
+    `Missing required environment variables: ${missingEnvironment.join(', ')}`
+  );
   process.exit(1);
 }
 
-const express = require('express');
-const connectDB = require('./config/db');
-const loggerMiddleware = require('./middleware/loggerMiddleware');
-const routes = require('./routes');
-const { notFound, errorHandler } = require('./middleware/errorMiddleware');
-
-const app = express();
-
-// Body parsing first — controllers read req.body.
-// The 2mb limit is the size guard for base64 ID-proof uploads.
-app.use(express.json({ limit: '2mb' }));
-app.use(express.urlencoded({ extended: true }));
-
-// Request logger — captures every request including 404s and errors.
-app.use(loggerMiddleware);
-
-// All API routes under /api.
-app.use('/api', routes);
-
-// 404 for unmatched routes — before errorHandler.
-app.use(notFound);
-
-// Central error handler — must be the last middleware.
-app.use(errorHandler);
+if (process.env.JWT_SECRET.length < 32) {
+  console.error('JWT_SECRET must be at least 32 characters long.');
+  process.exit(1);
+}
 
 const startServer = async () => {
-  await connectDB();
-  const port = process.env.PORT || 5000;
-  app.listen(port, () => {
-    console.log(`Server running on port ${port}`);
+  await initializeDatabase();
+
+  const port = Number(process.env.PORT) || 5000;
+  const server = app.listen(port, () => {
+    console.log(`Campus Placement Portal API listening on port ${port}`);
   });
+
+  const shutdown = () => {
+    server.close(() => {
+      closeDatabase();
+      process.exit(0);
+    });
+  };
+
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
 };
 
 startServer().catch((error) => {
-  console.error(error.message);
+  console.error(`Server startup failed: ${error.message}`);
+  closeDatabase();
   process.exit(1);
 });
