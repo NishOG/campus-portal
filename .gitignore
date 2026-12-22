@@ -4,7 +4,4 @@ uploads/
 logs/
 data/
 *.sqlite
-*.sqlite-wal
-*.sqlite-shm
-*.sqlite-journal
 .DS_Store

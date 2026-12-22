@@ -1,45 +1,58 @@
-const isNonEmptyString = (value) =>
-  typeof value === 'string' && value.trim().length > 0;
+const ApiError = require('../utils/ApiError');
 
-const isValidEmail = (email) =>
-  typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+const requireText = (value, field) => {
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    throw new ApiError(400, `${field} is required`);
+  }
+};
 
-const validateRegistration = (req, res, next) => {
-  const { name, email, password } = req.body || {};
+const validateCredentials = (body) => {
+  requireText(body.email, 'email');
+  requireText(body.password, 'password');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim())) {
+    throw new ApiError(400, 'email must be valid');
+  }
+};
 
-  if (!isNonEmptyString(name)) {
-    return res.status(400).json({ message: 'name is required' });
+const validateStudentRegistration = (req, res, next) => {
+  try {
+    const body = req.body || {};
+    requireText(body.name, 'name');
+    validateCredentials(body);
+    if (body.password.length < 8) {
+      throw new ApiError(400, 'password must contain at least 8 characters');
+    }
+    return next();
+  } catch (error) {
+    return next(error);
   }
-  if (!isValidEmail(email)) {
-    return res.status(400).json({ message: 'email must be valid' });
-  }
-  if (!isNonEmptyString(password)) {
-    return res.status(400).json({ message: 'password is required' });
-  }
-  if (password.length < 8) {
-    return res.status(400).json({
-      message: 'password must contain at least 8 characters',
-    });
-  }
+};
 
-  return next();
+const validateRecruiter = (req, res, next) => {
+  try {
+    const body = req.body || {};
+    requireText(body.name, 'name');
+    validateCredentials(body);
+    if (body.password.length < 8) {
+      throw new ApiError(400, 'password must contain at least 8 characters');
+    }
+    return next();
+  } catch (error) {
+    return next(error);
+  }
 };
 
 const validateLogin = (req, res, next) => {
-  const { email, password } = req.body || {};
-
-  if (!isValidEmail(email)) {
-    return res.status(400).json({ message: 'email must be valid' });
+  try {
+    validateCredentials(req.body || {});
+    return next();
+  } catch (error) {
+    return next(error);
   }
-  if (!isNonEmptyString(password)) {
-    return res.status(400).json({ message: 'password is required' });
-  }
-
-  return next();
 };
 
 module.exports = {
   validateLogin,
-  validateRecruiter: validateRegistration,
-  validateStudentRegistration: validateRegistration,
+  validateRecruiter,
+  validateStudentRegistration,
 };

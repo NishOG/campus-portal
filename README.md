@@ -3,20 +3,11 @@
 Backend project for Section 307, Learning Group 1. The portal manages company
 recruitment drives, student applications, eligibility, and interview rounds.
 
-## Team and ownership
+
 
 The assignment requires each member to own at least one resource end to end and
 commit their work using their own Git account. Confirm the resource owners with
 the team before final submission.
-
-| Member | Ownership |
-|---|---|
-| Nishant Thakur | Student Profiles end to end; authentication, authorization, and Phase 2 Mongoose schemas/models |
-| Tilak Raj | To be assigned |
-| Sree Charani | To be assigned |
-| Manoj Kumar | To be assigned |
-| Niharika | To be assigned |
-| Adithya Prasoon | To be assigned |
 
 Core resources to distribute: companies, job drives, eligibility rules, student
 profiles, applications, and interview rounds. The final README must name an owner

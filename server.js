@@ -3,8 +3,15 @@ require('dotenv').config();
 const app = require('./app');
 const { closeDatabase, initializeDatabase } = require('./config/db');
 
-if (!process.env.JWT_SECRET) {
-  console.error('Missing required environment variables: JWT_SECRET');
+const requiredEnvironment = ['JWT_SECRET'];
+const missingEnvironment = requiredEnvironment.filter(
+  (key) => !process.env[key]
+);
+
+if (missingEnvironment.length > 0) {
+  console.error(
+    `Missing required environment variables: ${missingEnvironment.join(', ')}`
+  );
   process.exit(1);
 }
 

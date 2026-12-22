@@ -1,27 +1,28 @@
 const jwt = require('jsonwebtoken');
 const { getDatabase } = require('../config/db');
+const ApiError = require('../utils/ApiError');
 
 const protect = (req, res, next) => {
   const authorization = req.headers.authorization || '';
   const [scheme, token] = authorization.split(' ');
 
   if (scheme !== 'Bearer' || !token) {
-    return res.status(401).json({ message: 'Authentication required' });
+    return next(new ApiError(401, 'Authentication required'));
   }
 
   let decoded;
   try {
     decoded = jwt.verify(token, process.env.JWT_SECRET);
   } catch (error) {
-    if (error.name === 'TokenExpiredError') {
-      return res.status(401).json({ message: 'Token has expired' });
+    if (error instanceof jwt.TokenExpiredError) {
+      return next(new ApiError(401, 'Token has expired'));
     }
-    return res.status(401).json({ message: 'Invalid authentication token' });
+    return next(new ApiError(401, 'Invalid authentication token'));
   }
 
   const userId = Number(decoded.sub);
-  if (!Number.isInteger(userId) || userId <= 0) {
-    return res.status(401).json({ message: 'Invalid authentication token' });
+  if (!Number.isSafeInteger(userId)) {
+    return next(new ApiError(401, 'Invalid authentication token'));
   }
 
   const user = getDatabase()
@@ -33,25 +34,23 @@ const protect = (req, res, next) => {
     .get(userId);
 
   if (!user) {
-    return res.status(401).json({ message: 'Account is unavailable' });
+    return next(new ApiError(401, 'Account is unavailable'));
   }
 
   req.user = user;
   return next();
 };
 
-const authorize = (...allowedRoles) => (req, res, next) => {
-  if (!req.user) {
-    return res.status(401).json({ message: 'Authentication required' });
-  }
+const authorize =
+  (...allowedRoles) =>
+  (req, res, next) => {
+    if (!req.user) {
+      return next(new ApiError(401, 'Authentication required'));
+    }
+    if (!allowedRoles.includes(req.user.role)) {
+      return next(new ApiError(403, 'You do not have permission to access this resource'));
+    }
+    return next();
+  };
 
-  if (!allowedRoles.includes(req.user.role)) {
-    return res.status(403).json({
-      message: 'You do not have permission to access this resource',
-    });
-  }
-
-  return next();
-};
-
-module.exports = { protect, authorize };
+module.exports = { authorize, protect };

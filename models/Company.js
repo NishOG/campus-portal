@@ -2,21 +2,9 @@ const mongoose = require('mongoose');
 
 const companySchema = new mongoose.Schema(
   {
-    name: {
-      type: String,
-      required: true,
-      trim: true,
-      unique: true,
-    },
-    industry: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    website: {
-      type: String,
-      trim: true,
-    },
+    name: { type: String, required: true, trim: true, unique: true },
+    industry: { type: String, required: true, trim: true },
+    website: { type: String, trim: true },
     recruiter: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -31,4 +19,4 @@ const companySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model('Company', companySchema);
+module.exports = mongoose.models.Company || mongoose.model('Company', companySchema);

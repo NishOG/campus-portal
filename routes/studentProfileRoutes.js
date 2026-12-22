@@ -16,7 +16,6 @@ const {
 } = require('../middleware/studentProfileValidation');
 
 const router = express.Router();
-
 const parseResumePdf = express.raw({
   type: 'application/pdf',
   limit: '5mb',
