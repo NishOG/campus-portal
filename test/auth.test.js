@@ -103,6 +103,10 @@ test('concurrent registration for one email returns a conflict instead of a serv
     results.map(({ response }) => response.status).sort(),
     [201, 409]
   );
+  const conflict = results.find(({ response }) => response.status === 409);
+  assert.equal(conflict.body.success, false);
+  assert.equal(conflict.body.message, 'An account with this email already exists');
+  assert.deepEqual(conflict.body.data, {});
 });
 
 test('login issues a JWT, which protect verifies and reloads the account', async () => {

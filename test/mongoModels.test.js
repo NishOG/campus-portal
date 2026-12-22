@@ -55,7 +55,7 @@ test('mongoose schemas reject invalid roles and out-of-range CGPA', async () => 
   });
 });
 
-test('user matchPassword verifies hashed passwords and toJSON strips password', () => {
+test('user matchPassword verifies hashed passwords and toJSON strips password', async () => {
   const hash = bcrypt.hashSync('student-pass-123', 4);
   const user = new User({
     name: 'Student',
@@ -63,8 +63,8 @@ test('user matchPassword verifies hashed passwords and toJSON strips password', 
     password: hash,
   });
 
-  assert.equal(user.matchPassword('student-pass-123'), true);
-  assert.equal(user.matchPassword('incorrect-password'), false);
+  assert.equal(await user.matchPassword('student-pass-123'), true);
+  assert.equal(await user.matchPassword('incorrect-password'), false);
 
   const json = user.toJSON();
   assert.equal(Object.hasOwn(json, 'password'), false);

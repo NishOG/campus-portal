@@ -42,9 +42,14 @@ const errorHandler = (error, req, res, next) => {
   } else if (error.type === 'entity.too.large') {
     statusCode = 413;
     message = 'Request body is too large';
-  } else if (isSqliteError && /UNIQUE|PRIMARY KEY constraint failed/.test(message)) {
+  } else if (
+    isSqliteError &&
+    (errorCode === 'SQLITE_CONSTRAINT_UNIQUE' ||
+      errorCode === 'SQLITE_CONSTRAINT' ||
+      /UNIQUE|PRIMARY KEY constraint failed/.test(message))
+  ) {
     statusCode = 409;
-    message = 'A record with these details already exists';
+    message = 'An account with this email already exists';
   } else if (isSqliteError && /CHECK|FOREIGN KEY|NOT NULL constraint failed/.test(message)) {
     statusCode = 400;
     message = 'Request violates a data constraint';

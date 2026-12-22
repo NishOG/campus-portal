@@ -16,7 +16,7 @@ const createToken = (user) =>
     { expiresIn: process.env.JWT_EXPIRES_IN || '2h' }
   );
 
-const registerUserWithRole = async (req, res, role, successMessage) => {
+const registerUserWithRole = async (req, res, next, role, successMessage) => {
   try {
     const { name, email, password } = req.body;
     if (!name || !email || !password) {
@@ -50,20 +50,21 @@ const registerUserWithRole = async (req, res, role, successMessage) => {
       data: { user },
     });
   } catch (error) {
-    return res.status(500).json({ message: error.message });
+    return next(error);
   }
 };
 
-exports.registerStudent = (req, res) =>
+exports.registerStudent = (req, res, next) =>
   registerUserWithRole(
     req,
     res,
+    next,
     'student',
     'Student account created; create a profile to apply to drives'
   );
 
-exports.createRecruiter = (req, res) =>
-  registerUserWithRole(req, res, 'recruiter', 'Recruiter account created');
+exports.createRecruiter = (req, res, next) =>
+  registerUserWithRole(req, res, next, 'recruiter', 'Recruiter account created');
 
 exports.login = async (req, res) => {
   try {
