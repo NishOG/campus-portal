@@ -33,6 +33,4 @@ const studentProfileSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports =
-  mongoose.models.StudentProfile ||
-  mongoose.model('StudentProfile', studentProfileSchema);
+module.exports = mongoose.model('StudentProfile', studentProfileSchema);

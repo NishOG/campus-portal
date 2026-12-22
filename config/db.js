@@ -1,49 +1,54 @@
-const fs = require('node:fs/promises');
-const path = require('node:path');
+const fs = require('fs/promises');
+const path = require('path');
 const Database = require('better-sqlite3');
 
 const schemaPath = path.join(__dirname, '..', 'database', 'schema.sql');
-const defaultDatabasePath = path.join(
-  __dirname,
-  '..',
-  'data',
-  'campus-placement.sqlite'
-);
+const defaultDbPath = path.join(__dirname, '..', 'data', 'campus-placement.sqlite');
 
-let database;
+let db;
 
 const initializeDatabase = async () => {
-  if (database) return database;
-
-  const databasePath = process.env.SQLITE_DB_PATH || defaultDatabasePath;
-  const schema = await fs.readFile(schemaPath, 'utf8');
-  if (databasePath !== ':memory:') {
-    await fs.mkdir(path.dirname(path.resolve(databasePath)), { recursive: true });
+  if (db) {
+    return db;
   }
 
-  const connection = new Database(databasePath);
+  const dbPath = process.env.SQLITE_DB_PATH || defaultDbPath;
+  const schema = await fs.readFile(schemaPath, 'utf8');
+
+  if (dbPath !== ':memory:') {
+    await fs.mkdir(path.dirname(path.resolve(dbPath)), { recursive: true });
+  }
+
+  const connection = new Database(dbPath);
+
   try {
     connection.exec('PRAGMA foreign_keys = ON');
     connection.exec(schema);
+    db = connection;
+    return db;
   } catch (error) {
     connection.close();
     throw error;
   }
-  database = connection;
-  return database;
 };
 
 const getDatabase = () => {
-  if (!database) {
-    throw new Error('Database has not been initialized');
+  if (!db) {
+    throw new Error('Database is not initialized yet');
   }
-  return database;
+  return db;
 };
 
 const closeDatabase = () => {
-  if (!database) return;
-  database.close();
-  database = undefined;
+  if (!db) {
+    return;
+  }
+  db.close();
+  db = undefined;
 };
 
-module.exports = { closeDatabase, getDatabase, initializeDatabase };
+module.exports = {
+  initializeDatabase,
+  getDatabase,
+  closeDatabase,
+};

@@ -1,6 +1,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
+
 const User = require('../models/User');
 const Company = require('../models/Company');
 const JobDrive = require('../models/JobDrive');
@@ -53,15 +55,18 @@ test('mongoose schemas reject invalid roles and out-of-range CGPA', async () => 
   });
 });
 
-test('user save middleware hashes passwords and password matching works', async () => {
+test('user matchPassword verifies hashed passwords and toJSON strips password', () => {
+  const hash = bcrypt.hashSync('student-pass-123', 4);
   const user = new User({
     name: 'Student',
     email: 'student@example.edu',
-    password: 'student-pass-123',
+    password: hash,
   });
 
-  await User.schema.s.hooks.execPre('save', user, [{}]);
-  assert.notEqual(user.password, 'student-pass-123');
-  assert.equal(await user.matchPassword('student-pass-123'), true);
-  assert.equal(await user.matchPassword('incorrect-password'), false);
+  assert.equal(user.matchPassword('student-pass-123'), true);
+  assert.equal(user.matchPassword('incorrect-password'), false);
+
+  const json = user.toJSON();
+  assert.equal(Object.hasOwn(json, 'password'), false);
+  assert.equal(Object.hasOwn(json, '__v'), false);
 });

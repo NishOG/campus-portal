@@ -1,18 +1,22 @@
-const fs = require('node:fs/promises');
-const path = require('node:path');
-const ApiError = require('../utils/ApiError');
+const fs = require('fs/promises');
+const path = require('path');
+
+const logDirectory = path.join(__dirname, '..', 'logs');
+const errorLogPath = path.join(logDirectory, 'error.log');
 
 const logError = async (error, req) => {
-  const logDirectory = path.join(__dirname, '..', 'logs');
   await fs.mkdir(logDirectory, { recursive: true });
-  await fs.appendFile(
-    path.join(logDirectory, 'error.log'),
-    `${new Date().toISOString()} ${req.method} ${req.originalUrl}\n${error.stack || error}\n\n`
-  );
+  const entry = [
+    `${new Date().toISOString()} ${req.method} ${req.originalUrl}`,
+    error.stack || error.message || String(error),
+    '',
+  ].join('\n');
+
+  await fs.appendFile(errorLogPath, `${entry}\n`);
 };
 
 const notFound = (req, res) => {
-  res.status(404).json({
+  return res.status(404).json({
     success: false,
     message: 'Route not found',
     data: {},
@@ -20,42 +24,39 @@ const notFound = (req, res) => {
 };
 
 const errorHandler = (error, req, res, next) => {
-  if (res.headersSent) return next(error);
+  if (res.headersSent) {
+    return next(error);
+  }
 
+  let statusCode = error.statusCode || 500;
+  let message = error.message || 'Server error';
+
+  const errorCode = error.code || '';
   const isSqliteError =
-    error.code === 'ERR_SQLITE_ERROR' ||
-    (typeof error.code === 'string' && error.code.startsWith('SQLITE_CONSTRAINT'));
-  const isDuplicateRecord =
-    isSqliteError && /(?:UNIQUE|PRIMARY KEY) constraint failed/.test(error.message);
-  const isInvalidConstraint =
-    isSqliteError &&
-    /(?:CHECK|FOREIGN KEY|NOT NULL) constraint failed/.test(error.message);
-  let statusCode = 500;
-  if (error instanceof ApiError) {
-    statusCode = error.statusCode;
-  } else if (isDuplicateRecord) {
-    statusCode = 409;
-  } else if (isInvalidConstraint || error.type === 'entity.parse.failed') {
+    errorCode === 'ERR_SQLITE_ERROR' ||
+    (typeof errorCode === 'string' && errorCode.startsWith('SQLITE_CONSTRAINT'));
+
+  if (error.type === 'entity.parse.failed') {
     statusCode = 400;
+    message = 'Invalid JSON request body';
   } else if (error.type === 'entity.too.large') {
     statusCode = 413;
+    message = 'Request body is too large';
+  } else if (isSqliteError && /UNIQUE|PRIMARY KEY constraint failed/.test(message)) {
+    statusCode = 409;
+    message = 'A record with these details already exists';
+  } else if (isSqliteError && /CHECK|FOREIGN KEY|NOT NULL constraint failed/.test(message)) {
+    statusCode = 400;
+    message = 'Request violates a data constraint';
+  } else if (statusCode >= 500) {
+    statusCode = 500;
+    message = 'Server error';
   }
 
   if (statusCode >= 500) {
     logError(error, req).catch((loggingError) => {
       console.error(`Failed to write error log: ${loggingError.message}`);
     });
-  }
-
-  let message = error.message;
-  if (error.type === 'entity.parse.failed') {
-    message = 'Invalid JSON request body';
-  } else if (isDuplicateRecord) {
-    message = 'A record with these details already exists';
-  } else if (isInvalidConstraint) {
-    message = 'Request violates a data constraint';
-  } else if (statusCode === 500) {
-    message = 'Server error';
   }
 
   return res.status(statusCode).json({
@@ -65,4 +66,4 @@ const errorHandler = (error, req, res, next) => {
   });
 };
 
-module.exports = { errorHandler, notFound };
+module.exports = { notFound, errorHandler };

@@ -6,18 +6,37 @@ const jobDriveSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Company',
       required: true,
+    },
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    roleTitle: {
+      type: String,
+      required: true,
+      trim: true,
       index: true,
     },
-    title: { type: String, required: true, trim: true },
-    roleTitle: { type: String, required: true, trim: true, index: true },
-    description: { type: String, required: true, trim: true },
-    packageLpa: { type: Number, required: true, min: 0 },
-    deadline: { type: Date, required: true, index: true },
+    description: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    packageLpa: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+    deadline: {
+      type: Date,
+      required: true,
+      index: true,
+    },
     status: {
       type: String,
       enum: ['draft', 'open', 'closed'],
       default: 'open',
-      index: true,
     },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
@@ -31,4 +50,4 @@ const jobDriveSchema = new mongoose.Schema(
 jobDriveSchema.index({ company: 1, deadline: 1 });
 jobDriveSchema.index({ status: 1, deadline: 1 });
 
-module.exports = mongoose.models.JobDrive || mongoose.model('JobDrive', jobDriveSchema);
+module.exports = mongoose.model('JobDrive', jobDriveSchema);
