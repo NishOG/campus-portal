@@ -1,3 +1,4 @@
+//companyController.js
 const Company = require('../models/Company');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');

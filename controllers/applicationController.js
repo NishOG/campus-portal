@@ -1,3 +1,4 @@
+// applicationController.js
 const Application = require('../models/Application');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
