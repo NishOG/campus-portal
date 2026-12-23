@@ -1,9 +1,9 @@
+//authController.js
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { getDatabase } = require('../config/db');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
-
 const publicUser = (user) => ({
   id: user.id,
   name: user.name,

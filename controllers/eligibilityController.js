@@ -1,3 +1,4 @@
+//eligibilityController.js
 const EligibilityRule = require('../models/EligibilityRule');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
