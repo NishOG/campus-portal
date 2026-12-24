@@ -14,8 +14,11 @@ const {
 
 const router = express.Router();
 
+// All drive reads require authentication.
 router.get('/', protect, listDrives);
 router.get('/:id', protect, validateDriveId, getDriveById);
+
+// Only placement officers and recruiters can create or update drives.
 router.post(
   '/',
   protect,

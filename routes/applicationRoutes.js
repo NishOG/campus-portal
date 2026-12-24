@@ -15,6 +15,7 @@ const {
 
 const router = express.Router();
 
+// General application listing and creation endpoints.
 router.get('/', protect, listApplications);
 router.get(
   '/export/csv',
