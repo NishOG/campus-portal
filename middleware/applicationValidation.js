@@ -10,7 +10,7 @@ const validateApplicationId = (req, res, next) => {
   }
   return next();
 };
-// Middleware: checks that a valid drive ID and student ID are sent when applying.
+
 const validateApplicationCreate = (req, res, next) => {
   const { drive, student } = req.body || {};
 
