@@ -16,11 +16,14 @@ const {
 } = require('../middleware/studentProfileValidation');
 
 const router = express.Router();
+
+// Parse uploaded PDF resumes as raw data with a 5 MB size limit.
 const parseResumePdf = express.raw({
   type: 'application/pdf',
   limit: '5mb',
 });
 
+// Students create profiles; officers can list profiles and filter them through query validation.
 router.post('/', protect, authorize('student'), validateProfileBody, createStudentProfile);
 router.get(
   '/',

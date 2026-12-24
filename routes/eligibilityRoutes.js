@@ -11,6 +11,7 @@ const {
 
 const router = express.Router();
 
+// Placement officers and recruiters manage eligibility rules for drives.
 router.put(
   '/',
   protect,

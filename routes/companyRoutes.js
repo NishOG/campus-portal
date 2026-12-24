@@ -15,8 +15,11 @@ const {
 
 const router = express.Router();
 
+// Listing and lookup routes are available to authenticated users.
 router.get('/', protect, listCompanies);
 router.get('/:id', protect, validateCompanyId, getCompanyById);
+
+// Creation and changes are restricted to placement officers or recruiters.
 router.post(
   '/',
   protect,

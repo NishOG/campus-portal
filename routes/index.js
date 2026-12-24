@@ -1,4 +1,6 @@
 const express = require('express');
+
+// Feature route modules used to organize the API by domain.
 const authRoutes = require('./authRoutes');
 const studentProfileRoutes = require('./studentProfileRoutes');
 const companyRoutes = require('./companyRoutes');
@@ -9,6 +11,7 @@ const interviewRoundRoutes = require('./interviewRoundRoutes');
 
 const router = express.Router();
 
+// Lightweight health check for confirming that the API service is running.
 router.get('/health', (req, res) => {
   res.status(200).json({
     success: true,
@@ -17,6 +20,7 @@ router.get('/health', (req, res) => {
   });
 });
 
+// Mount each domain's routes under a dedicated API path.
 router.use('/auth', authRoutes);
 router.use('/students', studentProfileRoutes);
 router.use('/companies', companyRoutes);

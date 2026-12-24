@@ -14,8 +14,11 @@ const {
 
 const router = express.Router();
 
+// Public authentication endpoints for student registration and login.
 router.post('/register', validateStudentRegistration, registerStudent);
 router.post('/login', validateLogin, login);
+
+// Protected account endpoints require an authenticated user.
 router.get('/me', protect, getCurrentUser);
 router.post(
   '/recruiters',

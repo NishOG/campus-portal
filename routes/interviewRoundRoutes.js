@@ -13,6 +13,7 @@ const {
 
 const router = express.Router();
 
+// Interview round listing is shared; scheduling and status changes require elevated roles.
 router.get('/', protect, listRounds);
 router.post(
   '/',
