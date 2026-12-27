@@ -2,9 +2,6 @@
 
 Backend project for Section 307, Learning Group 1. The portal manages company
 recruitment drives, student applications, eligibility, and interview rounds.
-
-
-
 The assignment requires each member to own at least one resource end to end and
 commit their work using their own Git account. Confirm the resource owners with
 the team before final submission.
@@ -101,11 +98,6 @@ package or deadline, and pagination.
 - **Drive search:** `GET /drives` supports company or role search, minimum CGPA,
   branch, package range, sorting by package or deadline, and pagination.
 
-| 1 | Repository, resource owners, and SQLite schema |
-| 3 | SQLite CRUD, two JOIN endpoints, validation, status codes |
-| 5 | Auth, role checks, error logging, file and stream tasks; tag `v1-sqlite` |
-| 7 | MongoDB port and protected query API |
-| 8 | Postman success/failure coverage, README, demo, viva; tag `v2-mongodb` |
 
 Both tags are evaluated. Do not create a tag until the corresponding phase is
 complete and committed by the team. No work has been committed or tagged by this
@@ -113,7 +105,6 @@ assistant.
 
 ## Final submission checklist
 
-- Both `v1-sqlite` and `v2-mongodb` tags in the repository.
 - `.env.example`, setup steps, endpoint table, and named endpoint owners.
 - Postman collection with success and failure cases for every endpoint.
 - Sample input files for the file/stream tasks.
