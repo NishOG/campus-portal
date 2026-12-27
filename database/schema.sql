@@ -1,3 +1,5 @@
+-- schema.sql: 7 tables (users, companies, job_drives, eligibility_rules, student_profiles, applications, interview_rounds) + CHECK/UNIQUE guards + RESTRICT vs CASCADE + 5 indexes.
+
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY,
   name TEXT NOT NULL CHECK (length(trim(name)) > 0),

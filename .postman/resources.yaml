@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: 2366d3b4-4d31-4272-bffa-63b51dcbb4bc
+
+cloudResources:
+  collections:
+    ../postman/collections/Campus Placement Portal API: aab9fb0d-95aa-4b39-9501-b6d111b057e5
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

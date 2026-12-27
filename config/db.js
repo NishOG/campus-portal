@@ -16,6 +16,7 @@ const initializeDatabase = async () => {
   if (database) return database;
 
   const databasePath = process.env.SQLITE_DB_PATH || defaultDatabasePath;
+
   const schema = await fs.readFile(schemaPath, 'utf8');
   if (databasePath !== ':memory:') {
     await fs.mkdir(path.dirname(path.resolve(databasePath)), { recursive: true });
@@ -47,3 +48,5 @@ const closeDatabase = () => {
 };
 
 module.exports = { closeDatabase, getDatabase, initializeDatabase };
+
+// config/db.js: inherits process.env -> mkdir parent dir if not :memory: -> PRAGMA foreign_keys = ON + schema.sql -> getDatabase() guards -> closeDatabase() resets cache.

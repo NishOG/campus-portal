@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "",
+      "email": "not-an-email",
+      "password": "short"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Invalid registration returns 400', function () { pm.response.to.have.status(400); });
+      pm.test('Error response uses the common shape', function () { const body = pm.response.json(); pm.expect(body.success).to.eql(false); pm.expect(body.data).to.eql({}); });
+    language: text/javascript
+order: 3000

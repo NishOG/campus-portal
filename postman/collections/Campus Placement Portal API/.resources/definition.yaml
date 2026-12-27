@@ -1,0 +1,10 @@
+$kind: collection
+description: ""
+variables:
+  baseUrl: http://localhost:5000/api
+  studentEmail: ""
+  studentProfileId: ""
+  studentToken: ""
+  officerToken: ""
+  officerEmail: officer@example.edu
+  officerPassword: ""

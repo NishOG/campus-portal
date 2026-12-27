@@ -7,3 +7,5 @@ module.exports = (req, res, next) => {
   });
   next();
 };
+
+// requestLogger.js: marks startedAt -> registers res.on('finish') for method, originalUrl, statusCode, and ms -> calls next().

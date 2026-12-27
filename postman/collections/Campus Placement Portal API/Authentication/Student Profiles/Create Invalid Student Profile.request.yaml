@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/students"
+method: POST
+headers:
+  Authorization: Bearer {{studentToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "branch": "CSE",
+      "cgpa": 10.1,
+      "graduationYear": 2027
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Invalid CGPA returns 400', function () { pm.response.to.have.status(400); });
+    language: text/javascript
+order: 2000

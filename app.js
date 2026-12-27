@@ -6,8 +6,9 @@ const requestLogger = require('./middleware/requestLogger');
 const app = express();
 
 // Configure parsers for JSON and URL-encoded request bodies.
-app.use(express.json({ limit: '1mb' }));
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '1mb' })); // Request bodies at 1MB or under than that anything larger is rejected with a 413 error 
+
+app.use(express.urlencoded({ extended: true })); // Start Sil This will pass form encoded bodies And allow nested objects
 
 // Log incoming API requests before routing them.
 app.use(requestLogger);
@@ -15,8 +16,10 @@ app.use(requestLogger);
 // Mount all application routes beneath the shared /api prefix.
 app.use('/api', apiRoutes);
 
-// Handle unknown routes and pass application errors to the response handler.
+// Handle unknown routes and pass application errors to the response handler. Unknown routes Proceed to a 404 error And error handler handles the rest of the errors.
 app.use(notFound);
 app.use(errorHandler);
 
 module.exports = app;
+
+// app.js: express.json(1mb) + urlencoded -> requestLogger -> /api routes -> notFound -> errorHandler.

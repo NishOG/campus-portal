@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "{{officerEmail}}",
+      "password": "{{officerPassword}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Placement officer login works', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().data.user.role).to.eql('placement_officer'); });
+      pm.collectionVariables.set('officerToken', pm.response.json().data.token);
+    language: text/javascript
+order: 6000

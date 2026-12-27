@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/recruiters"
+method: POST
+headers:
+  Authorization: Bearer {{officerToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Test Recruiter",
+      "email": "recruiter-{{$guid}}@example.com",
+      "password": "Recruiter@12345"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Placement officer can create a recruiter', function () { pm.response.to.have.status(201); pm.expect(pm.response.json().data.user.role).to.eql('recruiter'); });
+    language: text/javascript
+order: 10000

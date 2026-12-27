@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/students?branch=CSE&minCgpa=8&page=1&limit=10"
+method: GET
+headers:
+  Authorization: Bearer {{officerToken}}
+queryParams:
+  branch: CSE
+  minCgpa: "8"
+  page: "1"
+  limit: "10"
+scripts:
+  - type: afterResponse
+    code: pm.test('Placement officer can search profiles', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().data).to.be.an('array'); });
+    language: text/javascript
+order: 7000

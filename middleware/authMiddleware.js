@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const { getDatabase } = require('../config/db');
 const ApiError = require('../utils/ApiError');
 
+// header-extraction and Reading the token
 const protect = (req, res, next) => {
   const authorization = req.headers.authorization || '';
   const [scheme, token] = authorization.split(' ');
@@ -9,6 +10,9 @@ const protect = (req, res, next) => {
   if (scheme !== 'Bearer' || !token) {
     return next(new ApiError(401, 'Authentication required'));
   }
+
+  // cryptographic verification
+  // structure,signature,expiry
 
   let decoded;
   try {
@@ -19,6 +23,8 @@ const protect = (req, res, next) => {
     }
     return next(new ApiError(401, 'Invalid authentication token'));
   }
+
+  // turn the verified JWT payload into an actual, active SQLite user record
 
   const userId = Number(decoded.sub);
   if (!Number.isSafeInteger(userId)) {

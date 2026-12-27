@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/students/{{studentProfileId}}/resume"
+method: POST
+headers:
+  Authorization: Bearer {{studentToken}}
+  Content-Type: application/pdf
+body:
+  type: text
+  content: |
+    %PDF-1.4
+    % Sample resume
+    %%EOF
+scripts:
+  - type: afterResponse
+    code: pm.test('Résumé is stored with a size limit', function () { pm.response.to.have.status(201); pm.expect(pm.response.json().data.size).to.be.below(5242880); });
+    language: text/javascript
+order: 6000

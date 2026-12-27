@@ -17,3 +17,5 @@ const connectMongo = async () => {
 };
 
 module.exports = { connectMongo };
+
+// mongo.js: checks MONGODB_URL, reuses readyState === 1, calls mongoose.connect(); unmounted Phase 2 scaffolding.

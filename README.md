@@ -17,8 +17,8 @@ for every endpoint.
 
 - Node.js 20.19 or newer
 - Express
-- SQLite for Phase 1
-- MongoDB and Mongoose for Phase 2
+- SQLite 
+- MongoDB and Mongoose
 - bcryptjs and JSON Web Tokens
 
 ## Setup
@@ -101,27 +101,6 @@ package or deadline, and pagination.
 - **Drive search:** `GET /drives` supports company or role search, minimum CGPA,
   branch, package range, sorting by package or deadline, and pagination.
 
-## Evaluation and milestones
-
-The rubric awards 80 group marks and 20 individual marks:
-
-| Group criterion | Marks |
-|---|---:|
-| Express structure and SQLite | 12 |
-| REST design and write validation | 12 |
-| Authentication | 10 |
-| RBAC, middleware, errors, file handling | 14 |
-| Streams and transformation | 8 |
-| MongoDB schemas and models | 8 |
-| MongoDB query API | 10 |
-| Tests and documentation | 6 |
-
-Individual marks are for a 5–7 minute viva (12) and evidence of owned resources
-and commits in both phases (8). Each member must be able to explain their own
-resource and modify a validation rule or query during the viva.
-
-| Week | Milestone |
-|---|---|
 | 1 | Repository, resource owners, and SQLite schema |
 | 3 | SQLite CRUD, two JOIN endpoints, validation, status codes |
 | 5 | Auth, role checks, error logging, file and stream tasks; tag `v1-sqlite` |

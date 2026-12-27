@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/me"
+method: GET
+headers:
+  Authorization: Bearer {{studentToken}}
+scripts:
+  - type: afterResponse
+    code: pm.test('Bearer token returns the current student', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().data.user.role).to.eql('student'); });
+    language: text/javascript
+order: 8000

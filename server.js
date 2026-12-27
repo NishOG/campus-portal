@@ -1,4 +1,3 @@
-// server updates
 require('dotenv').config();
 
 const app = require('./app');
@@ -45,3 +44,5 @@ startServer().catch((error) => {
   closeDatabase();
   process.exit(1);
 });
+
+// server.js: dotenv + JWT_SECRET (>=32) guard -> await initializeDatabase() -> app.listen(PORT || 5000) -> SIGINT/SIGTERM closes server & DB

@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "{{studentEmail}}",
+      "password": "Student@12345"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Login issues a JWT', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().data.token).to.be.a('string'); });
+      pm.collectionVariables.set('studentToken', pm.response.json().data.token);
+    language: text/javascript
+order: 4000

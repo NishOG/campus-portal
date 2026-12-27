@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/students/{{studentProfileId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{studentToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "branch": "CSE",
+      "cgpa": 8.4,
+      "graduationYear": 2027,
+      "backlogs": 0
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Student can update their own profile', function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 5000

@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/students"
+method: POST
+headers:
+  Authorization: Bearer {{studentToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "branch": "CSE",
+      "cgpa": 8.2,
+      "graduationYear": 2027,
+      "backlogs": 0
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Profile is created', function () { pm.response.to.have.status(201); });
+      pm.collectionVariables.set('studentProfileId', pm.response.json().data.profile.id);
+    language: text/javascript
+order: 1000
