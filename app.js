@@ -6,9 +6,9 @@ const requestLogger = require('./middleware/requestLogger');
 const app = express();
 
 // Configure parsers for JSON and URL-encoded request bodies.
-app.use(express.json({ limit: '1mb' })); // Request bodies at 1MB or under than that anything larger is rejected with a 413 error 
+app.use(express.json({ limit: '1mb' })); // Request bodies at 1MB or under than that anything larger is rejected with a 413 error : CONTENT TOO LARGE
 
-app.use(express.urlencoded({ extended: true })); // Start Sil This will pass form encoded bodies And allow nested objects
+app.use(express.urlencoded({ extended: true })); // This will pass form encoded bodies And allow nested objects
 
 // Log incoming API requests before routing them.
 app.use(requestLogger);
